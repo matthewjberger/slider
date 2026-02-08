@@ -2,3 +2,10 @@ title = "Slider"
 base_url = ""
 description = "A slideshow built with Bamboo"
 language = "en"
+
+[extra]
+accent_color = "#3b82f6"
+scheme = "dark"
+font_family = "system-ui, -apple-system, 'Segoe UI', sans-serif"
+transition = "fade"
+auto_advance_interval = 5

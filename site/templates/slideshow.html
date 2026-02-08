@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="{{ site.config.language | default(value='en') }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ page.title }} — {{ site.config.title }}</title>
+    <style>
+        :root {
+            --accent: {{ site.config.extra.accent_color | default(value="#3b82f6") }};
+            --accent-glow: {{ site.config.extra.accent_color | default(value="#3b82f6") }}40;
+            --font: {{ site.config.extra.font_family | default(value="system-ui, -apple-system, 'Segoe UI', sans-serif") }};
+            --transition-speed: 0.5s;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: var(--font);
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            transition: background var(--transition-speed), color var(--transition-speed);
+        }
+
+        body[data-scheme="dark"] {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f2027 100%);
+            color: #e2e8f0;
+        }
+
+        body[data-scheme="light"] {
+            background: #ffffff;
+            color: #1e293b;
+        }
+
+        body[data-scheme="high-contrast"] {
+            background: #000000;
+            color: #ffffff;
+        }
+
+        .slideshow {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: calc(100% - 48px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity var(--transition-speed), transform var(--transition-speed);
+            text-align: center;
+        }
+
+        body[data-transition="fade"] .slide {
+            transform: none;
+        }
+
+        body[data-transition="slide"] .slide {
+            transform: translateX(100%);
+        }
+
+        body[data-transition="slide"] .slide.active {
+            transform: translateX(0);
+        }
+
+        body[data-transition="slide"] .slide.exiting-left {
+            transform: translateX(-100%);
+        }
+
+        body[data-transition="none"] .slide {
+            transition: none;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .slide h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--accent), #a78bfa, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .slide h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 2rem;
+        }
+
+        body[data-scheme="high-contrast"] .slide h2 {
+            color: #ffffff;
+            text-decoration: underline;
+            text-decoration-color: var(--accent);
+            text-underline-offset: 0.3em;
+        }
+
+        .slide h3 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+        }
+
+        .slide p {
+            font-size: 1.4rem;
+            line-height: 1.8;
+            max-width: 48rem;
+            margin-bottom: 1rem;
+        }
+
+        .slide .subtitle {
+            font-size: 1.5rem;
+            opacity: 0.6;
+        }
+
+        .slide ul, .slide ol {
+            text-align: left;
+            font-size: 1.3rem;
+            line-height: 2;
+            list-style: none;
+            max-width: 48rem;
+        }
+
+        .slide ul li::before {
+            content: "→ ";
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .slide ol {
+            counter-reset: slide-counter;
+        }
+
+        .slide ol li {
+            counter-increment: slide-counter;
+        }
+
+        .slide ol li::before {
+            content: counter(slide-counter) ". ";
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .slide pre {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 0.75rem;
+            padding: 1.5rem 2rem;
+            overflow-x: auto;
+            max-width: 48rem;
+            width: 100%;
+            text-align: left;
+        }
+
+        .slide code {
+            font-family: 'Cascadia Code', 'Fira Code', 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .slide :not(pre) > code {
+            background: rgba(59, 130, 246, 0.15);
+            padding: 0.15em 0.4em;
+            border-radius: 0.25rem;
+            font-size: 0.9em;
+        }
+
+        body[data-scheme="light"] .slide pre {
+            background: #f6f8fa;
+            border-color: #d0d7de;
+        }
+
+        body[data-scheme="light"] .slide :not(pre) > code {
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .slide strong {
+            color: var(--accent);
+        }
+
+        .slide a {
+            color: var(--accent);
+            text-decoration: underline;
+            text-underline-offset: 0.2em;
+        }
+
+        .slide blockquote {
+            border-left: 4px solid var(--accent);
+            padding: 1rem 2rem;
+            font-style: italic;
+            opacity: 0.85;
+            max-width: 48rem;
+            text-align: left;
+        }
+
+        .slide table {
+            border-collapse: collapse;
+            font-size: 1.1rem;
+            margin: 1rem 0;
+        }
+
+        .slide th, .slide td {
+            border: 1px solid rgba(255,255,255,0.15);
+            padding: 0.6rem 1.2rem;
+            text-align: left;
+        }
+
+        body[data-scheme="light"] .slide th,
+        body[data-scheme="light"] .slide td {
+            border-color: rgba(0,0,0,0.15);
+        }
+
+        .slide th {
+            background: var(--accent);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .slide img {
+            max-width: 100%;
+            max-height: 60vh;
+            border-radius: 0.75rem;
+        }
+
+        .notes {
+            display: none;
+        }
+
+        .notes-panel {
+            position: fixed;
+            bottom: 48px;
+            left: 0;
+            right: 0;
+            max-height: 30vh;
+            overflow-y: auto;
+            padding: 1.5rem 2rem;
+            font-size: 1rem;
+            line-height: 1.6;
+            z-index: 100;
+            transform: translateY(100%);
+            transition: transform 0.3s;
+        }
+
+        body[data-scheme="dark"] .notes-panel {
+            background: rgba(15, 23, 42, 0.95);
+            border-top: 1px solid rgba(255,255,255,0.1);
+            color: #94a3b8;
+        }
+
+        body[data-scheme="light"] .notes-panel {
+            background: rgba(255, 255, 255, 0.95);
+            border-top: 1px solid rgba(0,0,0,0.1);
+            color: #475569;
+        }
+
+        body[data-scheme="high-contrast"] .notes-panel {
+            background: rgba(0, 0, 0, 0.95);
+            border-top: 2px solid var(--accent);
+            color: #d1d5db;
+        }
+
+        .notes-panel.visible {
+            transform: translateY(0);
+        }
+
+        .controls {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            z-index: 200;
+            padding: 0 1rem;
+        }
+
+        body[data-scheme="dark"] .controls {
+            background: rgba(15, 23, 42, 0.9);
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        body[data-scheme="light"] .controls {
+            background: rgba(255, 255, 255, 0.9);
+            border-top: 1px solid rgba(0,0,0,0.08);
+        }
+
+        body[data-scheme="high-contrast"] .controls {
+            background: #000000;
+            border-top: 2px solid var(--accent);
+        }
+
+        .controls button {
+            background: none;
+            border: 1px solid transparent;
+            color: inherit;
+            cursor: pointer;
+            padding: 0.4rem 0.8rem;
+            border-radius: 0.375rem;
+            font-size: 0.85rem;
+            font-family: var(--font);
+            opacity: 0.7;
+            transition: opacity 0.2s, border-color 0.2s;
+        }
+
+        .controls button:hover {
+            opacity: 1;
+            border-color: var(--accent);
+        }
+
+        .controls button.active {
+            opacity: 1;
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .controls .separator {
+            width: 1px;
+            height: 1.2rem;
+            opacity: 0.2;
+        }
+
+        body[data-scheme="dark"] .controls .separator,
+        body[data-scheme="high-contrast"] .controls .separator {
+            background: #ffffff;
+        }
+
+        body[data-scheme="light"] .controls .separator {
+            background: #000000;
+        }
+
+        .slide-counter {
+            font-size: 0.85rem;
+            opacity: 0.5;
+            font-variant-numeric: tabular-nums;
+            min-width: 4rem;
+            text-align: right;
+        }
+
+        .progress-bar {
+            position: fixed;
+            bottom: 48px;
+            left: 0;
+            height: 3px;
+            background: var(--accent);
+            transition: width 0.3s;
+            z-index: 201;
+        }
+
+        body.overview .slideshow {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            padding: 2rem;
+            overflow-y: auto;
+            height: calc(100vh - 48px);
+        }
+
+        body.overview .slide {
+            position: relative;
+            opacity: 1;
+            visibility: visible;
+            height: 200px;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transform: none !important;
+            transition: box-shadow 0.2s;
+        }
+
+        body.overview[data-scheme="dark"] .slide {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        body.overview[data-scheme="light"] .slide {
+            background: rgba(0,0,0,0.03);
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+
+        body.overview[data-scheme="high-contrast"] .slide {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--accent);
+        }
+
+        body.overview .slide:hover {
+            box-shadow: 0 0 0 2px var(--accent);
+        }
+
+        body.overview .slide.active {
+            box-shadow: 0 0 0 2px var(--accent), 0 0 20px var(--accent-glow);
+        }
+
+        body.overview .slide h1 { font-size: 1.4rem; }
+        body.overview .slide h2 { font-size: 1.2rem; }
+        body.overview .slide h3 { font-size: 1rem; }
+        body.overview .slide p { font-size: 0.8rem; }
+        body.overview .slide ul, body.overview .slide ol { font-size: 0.75rem; }
+        body.overview .slide pre { font-size: 0.65rem; padding: 0.5rem; }
+        body.overview .slide .notes { display: none; }
+
+        body.overview .notes-panel {
+            display: none;
+        }
+
+        body.overview .progress-bar {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .slide { padding: 2rem 1.5rem; }
+            .slide h1 { font-size: 2.5rem; }
+            .slide h2 { font-size: 1.8rem; }
+            .slide p { font-size: 1.1rem; }
+            .slide ul, .slide ol { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body data-scheme="{{ site.config.extra.scheme | default(value='dark') }}" data-transition="{{ site.config.extra.transition | default(value='fade') }}">
+    <div class="slideshow">
+        {{ page.content | safe }}
+    </div>
+
+    <div class="notes-panel" id="notesPanel"></div>
+    <div class="progress-bar" id="progressBar"></div>
+
+    <div class="controls">
+        <button id="btnPrev" title="Previous (←)">← Prev</button>
+        <button id="btnNext" title="Next (→)">Next →</button>
+        <div class="separator"></div>
+        <button id="btnFullscreen" title="Fullscreen (F)">⛶ Fullscreen</button>
+        <button id="btnOverview" title="Overview (G)">▦ Overview</button>
+        <button id="btnNotes" title="Notes (N)">♪ Notes</button>
+        <button id="btnTimer" title="Auto-advance (T)">▶ Timer</button>
+        <button id="btnScheme" title="Color scheme (C)">◐ Scheme</button>
+        <div class="separator"></div>
+        <span class="slide-counter" id="slideCounter"></span>
+    </div>
+
+    <script>
+        (function() {
+            var slides = document.querySelectorAll('.slide');
+            var totalSlides = slides.length;
+            var currentSlide = 0;
+            var notesPanel = document.getElementById('notesPanel');
+            var progressBar = document.getElementById('progressBar');
+            var slideCounter = document.getElementById('slideCounter');
+            var notesVisible = false;
+            var timerInterval = null;
+            var timerActive = false;
+            var autoAdvanceInterval = {{ site.config.extra.auto_advance_interval | default(value=5) }} * 1000;
+            var schemes = ['dark', 'light', 'high-contrast'];
+            var currentSchemeIndex = schemes.indexOf(document.body.getAttribute('data-scheme')) || 0;
+
+            function showSlide(index) {
+                if (index < 0) index = 0;
+                if (index >= totalSlides) index = totalSlides - 1;
+
+                slides.forEach(function(slide) {
+                    slide.classList.remove('active');
+                });
+                slides[index].classList.add('active');
+                currentSlide = index;
+
+                progressBar.style.width = totalSlides > 1
+                    ? ((currentSlide / (totalSlides - 1)) * 100) + '%'
+                    : '100%';
+                slideCounter.textContent = (currentSlide + 1) + ' / ' + totalSlides;
+
+                updateNotes();
+            }
+
+            function updateNotes() {
+                var activeSlide = slides[currentSlide];
+                var notesElement = activeSlide.querySelector('.notes');
+                if (notesElement) {
+                    notesPanel.innerHTML = notesElement.innerHTML;
+                } else {
+                    notesPanel.innerHTML = '<em>No notes for this slide.</em>';
+                }
+            }
+
+            function nextSlide() {
+                if (currentSlide < totalSlides - 1) showSlide(currentSlide + 1);
+            }
+
+            function prevSlide() {
+                if (currentSlide > 0) showSlide(currentSlide - 1);
+            }
+
+            function toggleFullscreen() {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen().catch(function() {});
+                } else {
+                    document.exitFullscreen().catch(function() {});
+                }
+            }
+
+            function toggleOverview() {
+                var isOverview = document.body.classList.toggle('overview');
+                document.getElementById('btnOverview').classList.toggle('active', isOverview);
+            }
+
+            function toggleNotes() {
+                notesVisible = !notesVisible;
+                notesPanel.classList.toggle('visible', notesVisible);
+                document.getElementById('btnNotes').classList.toggle('active', notesVisible);
+            }
+
+            function toggleTimer() {
+                timerActive = !timerActive;
+                document.getElementById('btnTimer').classList.toggle('active', timerActive);
+                if (timerActive) {
+                    timerInterval = setInterval(function() {
+                        if (currentSlide < totalSlides - 1) {
+                            nextSlide();
+                        } else {
+                            toggleTimer();
+                        }
+                    }, autoAdvanceInterval);
+                } else {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+            }
+
+            function cycleScheme() {
+                currentSchemeIndex = (currentSchemeIndex + 1) % schemes.length;
+                document.body.setAttribute('data-scheme', schemes[currentSchemeIndex]);
+            }
+
+            document.addEventListener('keydown', function(event) {
+                if (document.body.classList.contains('overview') && event.key !== 'g' && event.key !== 'G' && event.key !== 'Escape') {
+                    return;
+                }
+                switch (event.key) {
+                    case 'ArrowRight':
+                    case ' ':
+                        event.preventDefault();
+                        nextSlide();
+                        break;
+                    case 'ArrowLeft':
+                        event.preventDefault();
+                        prevSlide();
+                        break;
+                    case 'f':
+                    case 'F':
+                    case 'F11':
+                        event.preventDefault();
+                        toggleFullscreen();
+                        break;
+                    case 'g':
+                    case 'G':
+                        toggleOverview();
+                        break;
+                    case 'n':
+                    case 'N':
+                        toggleNotes();
+                        break;
+                    case 't':
+                    case 'T':
+                        toggleTimer();
+                        break;
+                    case 'c':
+                    case 'C':
+                        cycleScheme();
+                        break;
+                    case 'Escape':
+                        if (document.body.classList.contains('overview')) {
+                            toggleOverview();
+                        }
+                        break;
+                }
+            });
+
+            document.querySelector('.slideshow').addEventListener('click', function(event) {
+                if (!document.body.classList.contains('overview')) return;
+                var clickedSlide = event.target.closest('.slide');
+                if (clickedSlide) {
+                    var index = Array.prototype.indexOf.call(slides, clickedSlide);
+                    if (index !== -1) {
+                        toggleOverview();
+                        showSlide(index);
+                    }
+                }
+            });
+
+            var touchStartX = 0;
+            var touchStartY = 0;
+
+            document.addEventListener('touchstart', function(event) {
+                touchStartX = event.changedTouches[0].screenX;
+                touchStartY = event.changedTouches[0].screenY;
+            }, { passive: true });
+
+            document.addEventListener('touchend', function(event) {
+                var deltaX = event.changedTouches[0].screenX - touchStartX;
+                var deltaY = event.changedTouches[0].screenY - touchStartY;
+                if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 50) {
+                    if (deltaX < 0) {
+                        nextSlide();
+                    } else {
+                        prevSlide();
+                    }
+                }
+            }, { passive: true });
+
+            document.getElementById('btnPrev').addEventListener('click', prevSlide);
+            document.getElementById('btnNext').addEventListener('click', nextSlide);
+            document.getElementById('btnFullscreen').addEventListener('click', toggleFullscreen);
+            document.getElementById('btnOverview').addEventListener('click', toggleOverview);
+            document.getElementById('btnNotes').addEventListener('click', toggleNotes);
+            document.getElementById('btnTimer').addEventListener('click', toggleTimer);
+            document.getElementById('btnScheme').addEventListener('click', cycleScheme);
+
+            showSlide(0);
+        })();
+    </script>
+</body>
+</html>

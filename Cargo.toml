@@ -12,7 +12,12 @@ publish = false
 name = "slider"
 path = "src/main.rs"
 
+[features]
+dev = ["dep:bamboo-ssg", "dep:notify"]
+
 [dependencies]
+bamboo-ssg = { git = "https://github.com/matthewjberger/bamboo.git", optional = true }
+notify = { version = "8", optional = true }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
 nightshade = { git = "https://github.com/matthewjberger/nightshade.git", default-features = false, features = [
@@ -26,7 +31,7 @@ serde = { version = "1", features = ["derive"] }
 tiny_http = "0.12"
 
 [build-dependencies]
-bamboo-ssg = { path = "../bamboo/crates/bamboo" }
+bamboo-ssg = { git = "https://github.com/matthewjberger/bamboo.git" }
 
 [profile.release]
 opt-level = 'z'

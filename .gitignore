@@ -17,3 +17,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Local cargo config (path overrides)
+.cargo/
