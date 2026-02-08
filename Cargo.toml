@@ -1,0 +1,35 @@
+[package]
+name = "slider"
+version = "0.1.0"
+authors = ["Matthew Berger <matthewjordanberger@gmail.com>"]
+description = "Desktop slideshow app powered by Bamboo and Nightshade"
+license = "MIT OR Apache-2.0"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+
+[[bin]]
+name = "slider"
+path = "src/main.rs"
+
+[dependencies]
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+nightshade = { git = "https://github.com/matthewjberger/nightshade.git", default-features = false, features = [
+    "runtime",
+    "wgpu",
+    "egui",
+    "webview",
+] }
+include_dir = "0.7"
+serde = { version = "1", features = ["derive"] }
+tiny_http = "0.12"
+
+[build-dependencies]
+bamboo-ssg = { path = "../bamboo/crates/bamboo" }
+
+[profile.release]
+opt-level = 'z'
+lto = true
+codegen-units = 1
+panic = "abort"
